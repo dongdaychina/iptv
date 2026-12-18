@@ -1,0 +1,38 @@
+name: Generate IPTV Playlists
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "streams/**"
+      - "scripts/**"
+      - ".github/workflows/generate.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-iptv-playlists
+  cancel-in-progress: true
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Build playlists
+        run: python3 scripts/generate.py
+
+      - name: Publish to GitHub Pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./dist
+          force_orphan: true
